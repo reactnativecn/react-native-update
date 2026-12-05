@@ -76,7 +76,7 @@ jobs:
           bun-version: 1.4.0
       # The container ships no node; the check scripts and build-harmony-har
       # (npm run) need one, exactly as publish.yml sets it up.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: bun install --frozen-lockfile
