@@ -31,26 +31,42 @@ describe('executeEndpointFallback', () => {
     expect(getRemoteEndpoints).not.toHaveBeenCalled();
   });
 
-  test('removes the failed first endpoint, merges remote endpoints, and picks the fastest success', async () => {
+  test('does not fetch the remote list while another configured endpoint works', async () => {
     const tryEndpoint = mock(async (endpoint: string) => {
       if (endpoint === 'a') {
         throw new Error('a failed');
       }
-      if (endpoint === 'b') {
-        await delay(30);
-        return 'b-ok';
-      }
-      if (endpoint === 'c') {
-        await delay(10);
-        return 'c-ok';
-      }
-      await delay(20);
-      return 'd-ok';
+      return `${endpoint}-ok`;
     });
-    const getRemoteEndpoints = mock(async () => ['c', 'd', 'a']);
+    const getRemoteEndpoints = mock(async () => ['remote']);
 
     const result = await executeEndpointFallback({
-      configuredEndpoints: ['a', 'b', 'c'],
+      configuredEndpoints: ['a', 'b'],
+      getRemoteEndpoints,
+      tryEndpoint,
+      random: () => 0,
+    });
+
+    expect(result.endpoint).toBe('b');
+    expect(getRemoteEndpoints).not.toHaveBeenCalled();
+  });
+
+  test('falls back to the remote list, without re-asking failed endpoints, and picks the fastest success', async () => {
+    const tryEndpoint = mock(async (endpoint: string) => {
+      if (endpoint === 'c') {
+        await delay(30);
+        return 'c-ok';
+      }
+      if (endpoint === 'd') {
+        await delay(5);
+        return 'd-ok';
+      }
+      throw new Error(`${endpoint} failed`);
+    });
+    const getRemoteEndpoints = mock(async () => ['b', 'c', 'd', 'a']);
+
+    const result = await executeEndpointFallback({
+      configuredEndpoints: ['a', 'b'],
       getRemoteEndpoints,
       tryEndpoint,
       random: () => 0,
@@ -58,8 +74,7 @@ describe('executeEndpointFallback', () => {
       hedgeDelayMs: 0,
     });
 
-    expect(result.endpoint).toBe('c');
-    expect(result.value).toBe('c-ok');
+    expect(result.endpoint).toBe('d');
     expect(getRemoteEndpoints).toHaveBeenCalledTimes(1);
     expect(tryEndpoint.mock.calls.map((call) => call[0])).toEqual([
       'a',
@@ -69,39 +84,37 @@ describe('executeEndpointFallback', () => {
     ]);
   });
 
-  test('repeats prune and retry when the retry round also fails', async () => {
+  test('fetches the remote list only once when everything fails', async () => {
     const tryEndpoint = mock(async (endpoint: string) => {
-      if (endpoint === 'c') {
-        await delay(5);
-        return 'c-ok';
-      }
       throw new Error(`${endpoint} failed`);
     });
-    let remoteCallCount = 0;
-    const getRemoteEndpoints = mock(async () => {
-      remoteCallCount++;
-      if (remoteCallCount === 1) {
-        return ['b'];
-      }
-      return ['b', 'c'];
-    });
+    const getRemoteEndpoints = mock(async () => ['c']);
 
-    const result = await executeEndpointFallback({
-      configuredEndpoints: ['a', 'b'],
-      getRemoteEndpoints,
-      tryEndpoint,
-      random: () => 0,
-      hedgeDelayMs: 0,
-    });
+    await expect(
+      executeEndpointFallback({
+        configuredEndpoints: ['a', 'b'],
+        getRemoteEndpoints,
+        tryEndpoint,
+        random: () => 0,
+      })
+    ).rejects.toThrow('c failed');
+    expect(getRemoteEndpoints).toHaveBeenCalledTimes(1);
+  });
 
-    expect(result.endpoint).toBe('c');
-    expect(result.value).toBe('c-ok');
-    expect(getRemoteEndpoints).toHaveBeenCalledTimes(2);
-    expect(tryEndpoint.mock.calls.map((call) => call[0])).toEqual([
-      'a',
-      'b',
-      'c',
-    ]);
+  test('keeps the endpoint error when the remote list cannot be fetched', async () => {
+    const getRemoteEndpoints = mock(async (): Promise<string[]> => {
+      throw new Error('list failed');
+    });
+    await expect(
+      executeEndpointFallback({
+        configuredEndpoints: ['a'],
+        getRemoteEndpoints,
+        tryEndpoint: async () => {
+          throw new Error('a failed');
+        },
+      })
+    ).rejects.toThrow('a failed');
+    expect(getRemoteEndpoints).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -110,12 +123,9 @@ describe('executeEndpointFallback request budget', () => {
     const tryEndpoint = mock(async (endpoint: string) => {
       throw new Error(`${endpoint} failed`);
     });
-    // A long remote list, refreshed with new entries on every round.
-    let round = 0;
-    const getRemoteEndpoints = mock(async () => {
-      round++;
-      return Array.from({ length: 20 }, (_, i) => `r${round}-${i}`);
-    });
+    const getRemoteEndpoints = mock(async () =>
+      Array.from({ length: 20 }, (_, i) => `r1-${i}`)
+    );
 
     await expect(
       executeEndpointFallback({

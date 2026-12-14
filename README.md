@@ -24,9 +24,9 @@ through `client.setOptions(...)`.
 | Option | Default | What it controls |
 | --- | --- | --- |
 | `appKey` | required | App identity on the update platform |
-| `server` | Pushy/Cresc preset | `main` endpoints and `queryUrls` for remote endpoint discovery (https only) |
+| `server` | Pushy/Cresc preset | `main` endpoints and `queryUrls` for remote endpoint discovery (https only), fetched only after every `main` endpoint has failed; `queryUrls: []` turns it off |
 | `updateStrategy` | `alertUpdateAndIgnoreError` (`alwaysAlert` in dev) | `alwaysAlert` / `alertUpdateAndIgnoreError` / `silentAndNow` / `silentAndLater` / `null` |
-| `checkStrategy` | `both` | `onAppStart` / `onAppResume` / `both` / `null` (no automatic check; the native cold-start check still downloads but never activates) |
+| `checkStrategy` | `both` | `onAppStart` / `onAppResume` / `both` / `null` (no automatic check; the native cold-start check still downloads but never activates). From the second consecutive failed check on, foreground checks pause for 1, 5, then 30 minutes; app start and manual checks are unaffected |
 | `autoMarkSuccess` | `true` | Mark the running update healthy from the Provider |
 | `autoMarkSuccessDelayMs` | `1000` | Delay before the automatic mark; raise it when critical modules load late |
 | `healthCheck` | – | Consulted when the auto-mark timer fires; return `false` to keep crash protection armed |

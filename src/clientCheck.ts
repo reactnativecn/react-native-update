@@ -58,6 +58,12 @@ export type CheckHost = Pick<
   | 'fetchCheckResult'
 >;
 
+// How long foreground checks stay quiet after 1, 2, 3, 4+ consecutive failures.
+// A single failure is often a network that was not usable yet (the iOS
+// first-launch permission dialog, airplane mode), so the next return to the
+// foreground retries right away.
+const FOREGROUND_CHECK_COOLDOWNS_MS = [0, 60_000, 5 * 60_000, 30 * 60_000];
+
 /**
  * The checkUpdate flow: request identity and dedup, the native response
  * cache, the endpoint fallback, the per-device rollout decision.
@@ -76,6 +82,31 @@ export class Checker {
   // Endpoint that most recently served a successful checkUpdate; telemetry
   // reuses it instead of re-running the fallback race.
   lastWorkingEndpoint?: string;
+  private consecutiveFailures = 0;
+  private lastFailureAt = 0;
+
+  /**
+   * Whether an automatic foreground check should be skipped because recent
+   * checks failed: on a network that cannot reach the endpoints, every return
+   * to the foreground would otherwise repeat the whole fallback. Explicit
+   * checkUpdate() calls and the start check never consult this.
+   */
+  isForegroundCheckCoolingDown = (): boolean => {
+    if (!this.consecutiveFailures) {
+      return false;
+    }
+    const cooldown =
+      FOREGROUND_CHECK_COOLDOWNS_MS[
+        Math.min(
+          this.consecutiveFailures,
+          FOREGROUND_CHECK_COOLDOWNS_MS.length
+        ) - 1
+      ];
+    const elapsed = Date.now() - this.lastFailureAt;
+    // A negative value means the device clock was moved back: check again
+    // rather than staying quiet for an unbounded time.
+    return elapsed >= 0 && elapsed < cooldown;
+  };
 
   // server.main is deduplicated on assignment (cloneServerConfig), and the
   // endpoint plan dedupes again anyway.
@@ -359,6 +390,7 @@ export class Checker {
       })();
       this.lastRespJson = respJsonPromise;
       const rootResult: CheckResult = await respJsonPromise;
+      this.consecutiveFailures = 0;
 
       log('checking result:', rootResult);
 
@@ -388,6 +420,8 @@ export class Checker {
       if (this.lastRespJson === respJsonPromise) {
         this.lastRespJson = undefined;
         this.lastCheckFingerprint = undefined;
+        this.consecutiveFailures++;
+        this.lastFailureAt = Date.now();
       }
       const err = this.reporter.fail(e, 'CHECK_FAILED', 'errorChecking', {
         fallbackMessage: host.t('error_cannot_connect_server'),

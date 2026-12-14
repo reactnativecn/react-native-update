@@ -281,6 +281,8 @@ export class Pushy {
     this.checker.requestCheckResult(...args);
   fetchCheckResult: Checker['fetchCheckResult'] = (fetchPayload) =>
     this.checker.fetchCheckResult(fetchPayload);
+  isForegroundCheckCoolingDown = () =>
+    this.checker.isForegroundCheckCoolingDown();
   checkUpdate: Checker['checkUpdate'] = (extra) =>
     this.checker.checkUpdate(extra);
 

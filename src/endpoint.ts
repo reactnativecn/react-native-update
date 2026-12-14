@@ -155,7 +155,7 @@ export async function executeEndpointFallback<T>({
   const excludedEndpoints = new Set<string>();
   // The candidate ordering (random first pick, configured order as fallback)
   // is pure policy; this side only executes it.
-  let candidates = orderEndpointCandidates(configuredEndpoints, random());
+  const candidates = orderEndpointCandidates(configuredEndpoints, random());
 
   // No budget means no request at all, like no endpoint.
   if (!candidates.length || maxRequests < 1) {
@@ -178,22 +178,26 @@ export async function executeEndpointFallback<T>({
     excludedEndpoints.add(firstEndpoint);
     await onFirstFailure?.(firstFailure);
     let lastError = firstFailure.error;
-    // Every endpoint is asked at most once, so the excluded set counts the
-    // requests issued so far.
-    while (excludedEndpoints.size < maxRequests) {
-      const remoteEndpoints = getRemoteEndpoints
-        ? await getRemoteEndpoints().catch(() => [])
-        : [];
-      candidates = dedupeEndpoints([...candidates, ...remoteEndpoints])
+    // Every configured endpoint is tried before the remote list is fetched
+    // (as the native round does), and the list is fetched at most once: its
+    // mirrors can be unreachable exactly where the main endpoints are slow,
+    // so they must stay a last resort.
+    const candidateSources = [
+      async () => candidates,
+      async () => (await getRemoteEndpoints?.().catch(() => [])) ?? [],
+    ];
+    for (const getCandidates of candidateSources) {
+      // Every endpoint is asked at most once, so the excluded set counts the
+      // requests issued so far.
+      if (excludedEndpoints.size >= maxRequests) {
+        break;
+      }
+      const roundEndpoints = dedupeEndpoints(await getCandidates())
         .filter((endpoint) => !excludedEndpoints.has(endpoint))
         .slice(0, maxRequests - excludedEndpoints.size);
 
-      if (!candidates.length) {
-        throw lastError;
-      }
-
       const { success, failures } = await selectFastestSuccessfulEndpoint(
-        candidates,
+        roundEndpoints,
         tryEndpoint,
         now,
         hedgeDelayMs

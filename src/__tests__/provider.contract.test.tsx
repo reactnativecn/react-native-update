@@ -169,6 +169,58 @@ describe('UpdateProvider <-> Pushy contract', () => {
     expect(checkUpdate).toHaveBeenCalledTimes(2);
   });
 
+  test('failed checks put foreground checks on a growing cooldown; explicit checks are never blocked', async () => {
+    const online = (globalThis as any).fetch;
+    const offline = mock(async () => {
+      throw new Error('offline');
+    });
+    (globalThis as any).fetch = offline;
+    let now = 1_700_000_000_000;
+    const dateNow = spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const statuses: string[] = [];
+      const { client, UpdateProvider, checkUpdate } = await setupRealClient({
+        checkStrategy: 'both',
+        afterCheckUpdate: ({ status }: { status: string }) => {
+          statuses.push(status);
+        },
+      });
+      const foregroundAfter = async (ms: number) => {
+        now += ms;
+        const before = checkUpdate.mock.calls.length;
+        await TestRenderer.act(async () => {
+          emitAppStateChange('active');
+          await sleep(5);
+        });
+        return checkUpdate.mock.calls.length > before;
+      };
+      const minute = 60_000;
+
+      await renderProvider(UpdateProvider, client);
+      await sleep(5);
+      expect(statuses).toEqual(['error']);
+
+      // One failure may be a network that was not usable yet: retry at once.
+      expect(await foregroundAfter(1)).toBe(true); // 2nd failure
+      expect(await foregroundAfter(minute - 1)).toBe(false);
+      expect(statuses).toEqual(['error', 'error', 'skipped']);
+      expect(await foregroundAfter(1)).toBe(true); // 3rd failure
+      expect(await foregroundAfter(5 * minute - 1)).toBe(false);
+      expect(await foregroundAfter(1)).toBe(true); // 4th failure
+      expect(await foregroundAfter(30 * minute - 1)).toBe(false);
+      expect(await foregroundAfter(1)).toBe(true); // stays at the cap
+      expect(await foregroundAfter(minute)).toBe(false);
+
+      // An explicit check goes out during the cooldown; its success ends it,
+      // well before the 30 minutes are over.
+      (globalThis as any).fetch = online;
+      expect(await client.checkUpdate()).toEqual({ upToDate: true });
+      expect(await foregroundAfter(10_000)).toBe(true);
+    } finally {
+      dateNow.mockRestore();
+    }
+  });
+
   test('setOptions after mount does not re-run the start check (1.2)', async () => {
     const { client, UpdateProvider, checkUpdate } = await setupRealClient({
       checkStrategy: 'onAppStart',

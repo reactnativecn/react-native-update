@@ -401,6 +401,11 @@ export const UpdateProvider = ({
     }
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState === 'active') {
+        if (client.isForegroundCheckCoolingDown()) {
+          log('recent checks failed, skipping this foreground check');
+          client.notifyAfterCheckUpdate({ status: 'skipped' });
+          return;
+        }
         latestCheckUpdate.current().catch(noop);
       }
     });

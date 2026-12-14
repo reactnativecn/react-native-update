@@ -131,7 +131,7 @@ guardian 救不了它。
 ```
 原生 ──> guardian.buildCheckRequest(state)      ──> { endpoints, queryUrls, path, headers, body, timeoutMs }
 原生 <── (按 endpoints 顺序逐个请求，单个超时即换下一个；
-          首个失败后拉 queryUrls 合并远程候选、排除已失败的，继续顺序尝试)
+          配置端点全部失败后才拉 queryUrls、排除已失败的，继续顺序尝试)
 原生 ──> guardian.decide(state, responseText)   ──> { action, hash, url, type } | { action: 'none' }
 原生 <── (下载 + patch_core 应用 + state_core switchVersion，全是现成的)
 原生 ──> guardian.onOutcome(state, result)      ──> { nextState }

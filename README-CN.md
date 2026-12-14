@@ -24,9 +24,9 @@
 | 配置项 | 默认值 | 作用 |
 | --- | --- | --- |
 | `appKey` | 必填 | 应用在热更新平台上的身份 |
-| `server` | Pushy/Cresc 预设 | `main` 检查端点与 `queryUrls` 远程端点发现（仅接受 https） |
+| `server` | Pushy/Cresc 预设 | `main` 检查端点与 `queryUrls` 远程端点发现（仅接受 https）；只在所有 `main` 端点都失败后才拉取，设为 `[]` 可关闭 |
 | `updateStrategy` | `alertUpdateAndIgnoreError`（开发环境 `alwaysAlert`） | `alwaysAlert` / `alertUpdateAndIgnoreError` / `silentAndNow` / `silentAndLater` / `null` |
-| `checkStrategy` | `both` | `onAppStart` / `onAppResume` / `both` / `null`（不自动检查；原生冷启动检测仍会下载但不会自行激活） |
+| `checkStrategy` | `both` | `onAppStart` / `onAppResume` / `both` / `null`（不自动检查；原生冷启动检测仍会下载但不会自行激活）。检查连续失败两次起，切回前台的检查依次暂停 1、5、30 分钟；启动检查与手动检查不受影响 |
 | `autoMarkSuccess` | `true` | 由 Provider 自动标记当前热更版本健康 |
 | `autoMarkSuccessDelayMs` | `1000` | 自动标记前的延迟；关键模块加载较晚时应调大 |
 | `healthCheck` | – | 自动标记计时器触发时调用，返回 `false` 则保持崩溃保护 |
