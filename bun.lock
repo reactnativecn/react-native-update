@@ -6,11 +6,13 @@
       "name": "react-native-update",
       "devDependencies": {
         "@biomejs/biome": "^2.5.5",
+        "@gglint/cli": "^0.6.0",
         "@react-native/typescript-config": "0.85.2",
         "@types/bun": "^1.3.11",
         "@types/node": "^25.5.0",
         "@types/react": "^19.2.14",
         "@types/react-test-renderer": "19.1.0",
+        "husky": "9.1.7",
         "react": "19.2.3",
         "react-native": "0.85.2",
         "react-test-renderer": "19.2.3",
@@ -76,6 +78,20 @@
     "@biomejs/cli-win32-arm64": ["@biomejs/cli-win32-arm64@2.5.5", "", { "os": "win32", "cpu": "arm64" }, "sha512-7BryINPuYypLUAH3o/o5ZdgomJ4zn3EDR0ChZJst7n32S6ZhKbgHXuYydLu+YAnx59ehGFR0z/MG6qnzQi3Yyw=="],
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.5.5", "", { "os": "win32", "cpu": "x64" }, "sha512-bIBFo+n6MIxdNcVFy5CrurbKiZQiUciK3bt8+O9I4wjFZNTfXLpi+giq47522eXqW5NBc9ulx7dR1SlZKi2J5g=="],
+
+    "@gglint/cli": ["@gglint/cli@0.6.0", "", { "optionalDependencies": { "@gglint/cli-darwin-arm64": "0.6.0", "@gglint/cli-darwin-x64": "0.6.0", "@gglint/cli-linux-arm64": "0.6.0", "@gglint/cli-linux-x64": "0.6.0", "@gglint/cli-win32-arm64": "0.6.0", "@gglint/cli-win32-x64": "0.6.0" }, "bin": { "gglint": "bin/gglint.js" } }, "sha512-+4xYJS2x/R44Li/hVUQx5mlSV00vTTlPv6/drjf0lHGBH7miZcQvQKkT3FZRag3pqgBrNelfTQY+wBlcQLAzhQ=="],
+
+    "@gglint/cli-darwin-arm64": ["@gglint/cli-darwin-arm64@0.6.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-uITiGlkta5yogcAgoJk5idsHbyVKNQ9hy8C4qk/an4UaXy2HE2nh+ExWAonTkai9q74ljcU/sqELPJc9hkI8ow=="],
+
+    "@gglint/cli-darwin-x64": ["@gglint/cli-darwin-x64@0.6.0", "", { "os": "darwin", "cpu": "x64" }, "sha512-FIYL1j7E+6qw5k3u9s/Cmu4mTjva3kb2t2EZe9ZJ4DqRrxblsl5sYhzXHvIySHAAR7FaivqQ61AEj1rPFZvBkg=="],
+
+    "@gglint/cli-linux-arm64": ["@gglint/cli-linux-arm64@0.6.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-ZGlWvHM2hIBm4ICkRT0aWJqqE92DNZL4u8LbJ/AR+1QvI5WH/F/lhb2fMDI5kSLC5NA1kQz/5a6hIaeguY29pw=="],
+
+    "@gglint/cli-linux-x64": ["@gglint/cli-linux-x64@0.6.0", "", { "os": "linux", "cpu": "x64" }, "sha512-y1yo1xeSOPLinkIrV6HLxAZFBfu8Zo+z2dSE97doIXwePrBdcN/966ycwBE06lzmM2wc3k8e9snHf2uEY6NoNA=="],
+
+    "@gglint/cli-win32-arm64": ["@gglint/cli-win32-arm64@0.6.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-9Zq2qMyInYwZXrhB3nnF/PStip/XVk99E/StiQ08wsl8M9B33ImW8khl7ok0FZtaX05dmeqKUfo/f263JGExfQ=="],
+
+    "@gglint/cli-win32-x64": ["@gglint/cli-win32-x64@0.6.0", "", { "os": "win32", "cpu": "x64" }, "sha512-tbRXOjEh1PRxQyj9su3tIn5xsgFHHyfoDBhikfHUv7gouUtgl6OOTgaD6zi8RjVR1quAx6+5/uL9pOdf60t7Fw=="],
 
     "@isaacs/ttlcache": ["@isaacs/ttlcache@1.4.1", "", {}, "sha512-RQgQ4uQ+pLbqXfOmieB91ejmLwvSgv9nLx6sT6sD83s7umBypgg+OIBOBbEUiJXrfpnp9j0mRhYYdzp9uqq3lA=="],
 
@@ -298,6 +314,8 @@
     "http-errors": ["http-errors@2.0.0", "", { "dependencies": { "depd": "2.0.0", "inherits": "2.0.4", "setprototypeof": "1.2.0", "statuses": "2.0.1", "toidentifier": "1.0.1" } }, "sha512-FtwrG/euBzaEjYeRqOgly7G0qviiXoJWnvEH2Z1plBdXgbyjv34pHTSb9zoeHMyDy33+DWy5Wt9Wo+TURtOYSQ=="],
 
     "https-proxy-agent": ["https-proxy-agent@7.0.6", "", { "dependencies": { "agent-base": "^7.1.2", "debug": "4" } }, "sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw=="],
+
+    "husky": ["husky@9.1.7", "", { "bin": { "husky": "bin.js" } }, "sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA=="],
 
     "inherits": ["inherits@2.0.4", "", {}, "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="],
 
