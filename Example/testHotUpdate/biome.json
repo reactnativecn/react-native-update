@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.5/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "root": false,
   "vcs": {
     "enabled": true,
@@ -39,7 +39,15 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "correctness": {
+        "noReactNativeRawText": {
+          "level": "error",
+          "options": {
+            "skip": ["Button", "Banner"]
+          }
+        }
+      }
     }
   },
   "javascript": {

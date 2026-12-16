@@ -3,9 +3,9 @@ buildscript {
         buildToolsVersion = "37.0.0"
         minSdkVersion = 24
         compileSdkVersion = 37
-        targetSdkVersion = 36
-        ndkVersion = "27.1.12297006"
-        kotlinVersion = "2.2.0"
+        targetSdkVersion = 37
+        ndkVersion = "28.2.13676358"
+        kotlinVersion = "2.3.21"
     }
     repositories {
         google()
@@ -19,3 +19,15 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// react-native-camera-kit hardcodes compileSdk 34, but RN 0.89's AndroidX/fbjni
+// dependencies require compiling against API 36+. Align it with the app.
+subprojects {
+    if (it.name == "react-native-camera-kit") {
+        plugins.withId("com.android.library") {
+            androidComponents.finalizeDsl { android ->
+                android.compileSdk = rootProject.ext.compileSdkVersion
+            }
+        }
+    }
+}
