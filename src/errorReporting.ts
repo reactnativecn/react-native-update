@@ -110,8 +110,7 @@ export const installGlobalErrorHandler = (
   capture: GlobalErrorHandler
 ): (() => void) => {
   const errorUtils = (globalThis as any).ErrorUtils as
-    | GlobalErrorUtils
-    | undefined;
+    GlobalErrorUtils | undefined;
   if (
     typeof errorUtils?.getGlobalHandler !== 'function' ||
     typeof errorUtils.setGlobalHandler !== 'function'

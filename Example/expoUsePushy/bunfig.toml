@@ -1,0 +1,24 @@
+[lint]
+ignorePatterns = ["android", "ios", ".expo"]
+maxWarnings = 0
+
+[lint.rules]
+
+[fmt]
+singleQuote = true
+trailingComma = "es5"
+ignorePatterns = [
+  "android",
+  "ios",
+  ".expo",
+  "*.md",
+  "*.yml",
+  "*.yaml",
+  "*.html",
+  "*.css",
+  "*.json5",
+]
+
+[fmt.sortImports]
+newlinesBetween = false
+groups = ["builtin", "external", "internal", ["parent", "sibling", "index"]]

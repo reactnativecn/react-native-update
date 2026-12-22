@@ -46,7 +46,7 @@ const forbidden = [
   /^scripts\//,
   /^\.github\//,
   /^\.gitmodules$/,
-  /^biome\.json$/,
+  /^bunfig\.toml$/,
   /^docs\//,
   /^CODE_AUDIT\.md$/,
   /\.(log|tgz|zip|ppk|apk)$/,

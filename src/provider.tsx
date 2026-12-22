@@ -1,4 +1,4 @@
-// biome-ignore lint/correctness/noUnusedImports: preserve React import for compatibility with older React versions
+// Preserve React import for compatibility with older React versions
 import React, {
   type ReactNode,
   useCallback,

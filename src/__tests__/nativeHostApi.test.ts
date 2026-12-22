@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import vectorsFile from '../../cpp/update_flow_core/tests/native-config-vectors.json';
 import type { BundlePreparationResult } from '../../harmony/pushy/src/main/ets/BundlePreparationResult';
 import {
-  BundlePreparationRound,
   bundlePreparationResult,
+  BundlePreparationRound,
 } from '../../harmony/pushy/src/main/ets/BundlePreparationResult';
 import { STATUS_NONE } from '../../harmony/pushy/src/main/ets/Texts';
 import {

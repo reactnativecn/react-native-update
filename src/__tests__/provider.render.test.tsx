@@ -16,9 +16,8 @@ import { emitAppStateChange, mockAlert } from './setup';
 setDevForFile(false);
 
 const { UpdateProvider } = await import('../provider');
-const { UpdateContext, useUpdate, useUpdateProgress } = await import(
-  '../context'
-);
+const { UpdateContext, useUpdate, useUpdateProgress } =
+  await import('../context');
 
 const updateResult: CheckResult = {
   update: true,

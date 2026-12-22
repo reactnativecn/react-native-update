@@ -5,7 +5,6 @@ import type { CheckResult } from './type';
 // 它就是未来 guardian bundle 的编译单元(NATIVE_CHECKUPDATE_DESIGN §5),
 // IO(HTTP/下载/落盘)由调用方(现在是 client.ts,将来是原生编排)执行。
 
-/* eslint-disable no-fallthrough */
 /* eslint-disable no-bitwise */
 export function murmurhash3_32_gc(key: string, seed = 0) {
   let remainder: number,
@@ -48,12 +47,12 @@ export function murmurhash3_32_gc(key: string, seed = 0) {
   k1 = 0;
 
   switch (remainder) {
-    // biome-ignore lint/suspicious/noFallthroughSwitchClause: MurmurHash fallthrough
     case 3:
       k1 ^= (key.charCodeAt(i + 2) & 0xff) << 16;
-    // biome-ignore lint/suspicious/noFallthroughSwitchClause: MurmurHash fallthrough
+    // falls through (MurmurHash)
     case 2:
       k1 ^= (key.charCodeAt(i + 1) & 0xff) << 8;
+    // falls through (MurmurHash)
     case 1:
       k1 ^= key.charCodeAt(i) & 0xff;
 
@@ -156,7 +155,7 @@ export const jsonDeepEqual = (a: unknown, b: unknown): boolean => {
     leftKeys.length === definedKeys(right).length &&
     leftKeys.every(
       (key) =>
-        // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn is missing from JSC before iOS 15.4
+        // Object.hasOwn is missing from JSC before iOS 15.4
         Object.prototype.hasOwnProperty.call(right, key) &&
         jsonDeepEqual(left[key], right[key])
     )

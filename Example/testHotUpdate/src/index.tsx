@@ -22,7 +22,6 @@ import {
 } from 'react-native-paper';
 import { LocalSvg } from 'react-native-svg/css';
 import { Cresc, UpdateProvider, useUpdate } from 'react-native-update';
-
 import _updateConfig from '../update.json';
 import TestConsole from './TestConsole';
 

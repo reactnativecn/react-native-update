@@ -3,3 +3,23 @@ preload = ["./src/__tests__/setup.ts"]
 # Confine test discovery to our own tests: a bare `bun test` must not pick up
 # Detox e2e specs or *_test.js fixtures inside harmony oh_modules.
 root = "src/__tests__"
+
+[lint]
+ignorePatterns = ["android", "ios", "dist", "harmony", "Example"]
+maxWarnings = 0
+
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "off"
+"@typescript-eslint/no-this-alias" = "off"
+"no-empty" = "off"
+"no-useless-assignment" = "off"
+"prefer-const" = "off"
+
+[fmt]
+singleQuote = true
+trailingComma = "es5"
+ignorePatterns = ["android", "ios", "dist", "harmony", "Example", "*.md", "*.yml"]
+
+[fmt.sortImports]
+newlinesBetween = false
+groups = ["builtin", "external", "internal", ["parent", "sibling", "index"]]

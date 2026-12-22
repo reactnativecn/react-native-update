@@ -627,7 +627,7 @@ region(
     `export const ${snake(name)}: string = revealText('${encodeNativeText(value)}');`,
   ])
 );
-// `    key: [...],` on one line when it fits (as biome formats it).
+// `    key: [...],` on one line when it fits (as `bun fmt` prints it).
 const jsArray = (key: string, values: string[]) => {
   const line = `    ${key}: [${values.map((value) => `'${value}'`).join(', ')}],`;
   return line.length <= 80

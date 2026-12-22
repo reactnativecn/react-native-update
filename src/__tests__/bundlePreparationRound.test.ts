@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import type { BundlePreparationResult } from '../../harmony/pushy/src/main/ets/BundlePreparationResult';
 import {
-  BundlePreparationRound,
   bundlePreparationResult,
+  BundlePreparationRound,
 } from '../../harmony/pushy/src/main/ets/BundlePreparationResult';
 
 describe('bundle preparation round', () => {

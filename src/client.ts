@@ -3,7 +3,7 @@ import { Activation } from './clientActivation';
 import { Checker } from './clientCheck';
 import { Downloader } from './clientDownload';
 import { NativeConfigSync } from './clientNativeConfig';
-import { type ReportEvent, Reporter } from './clientReporter';
+import { Reporter, type ReportEvent } from './clientReporter';
 import { createProcessState } from './clientState';
 import { cInfo, isRolledBack, packageVersion, rolledBackVersion } from './core';
 import { UpdateError } from './error';
@@ -114,7 +114,7 @@ export class Pushy {
         // that builds it): apply the latest options and hand back the
         // existing instance instead of forking process-level state.
         activeClient.setOptions(options);
-        // biome-ignore lint/correctness/noConstructorReturn: intentional singleton — identical re-creation must yield the existing instance
+        // Intentional singleton — identical re-creation must yield the existing instance
         return activeClient;
       }
       throw new UpdateError(

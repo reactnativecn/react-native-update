@@ -1,0 +1,35 @@
+[lint]
+ignorePatterns = [
+  "android",
+  "ios",
+  "dist",
+  ".pushy",
+  "artifacts",
+  ".e2e-artifacts",
+]
+maxWarnings = 0
+
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "off"
+
+[fmt]
+singleQuote = true
+trailingComma = "es5"
+ignorePatterns = [
+  "android",
+  "ios",
+  "dist",
+  ".pushy",
+  "artifacts",
+  ".e2e-artifacts",
+  "*.md",
+  "*.yml",
+  "*.yaml",
+  "*.html",
+  "*.css",
+  "*.json5",
+]
+
+[fmt.sortImports]
+newlinesBetween = false
+groups = ["builtin", "external", "internal", ["parent", "sibling", "index"]]

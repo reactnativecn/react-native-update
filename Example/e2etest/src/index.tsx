@@ -8,8 +8,7 @@ import {
 } from '../e2e/localUpdateConfig.ts';
 
 let eventListener:
-  | ((type: string, data?: Record<string, unknown>) => void)
-  | null = null;
+  ((type: string, data?: Record<string, unknown>) => void) | null = null;
 let checkStateListener:
   | ((state: { status: string; resultKind: string; hash?: string }) => void)
   | null = null;

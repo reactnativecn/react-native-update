@@ -12,9 +12,9 @@ import {
 import { readErrorCode, UpdateError } from './error';
 import type { CheckResult, ProgressData } from './type';
 import {
+  decideDownload,
   type DownloadPlan,
   type DownloadStrategyType,
-  decideDownload,
   isMirrorRetryableCode,
 } from './updateFlowCore';
 import { computeProgress, log, testUrls, warn } from './utils';
