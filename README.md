@@ -15,6 +15,26 @@ See the docs:
 
 - English docs: <https://cresc.dev/docs/getting-started>
 
+### Swift Package Manager (iOS)
+
+New React Native 0.89 and Expo SDK 59 projects use Swift Package Manager
+instead of CocoaPods. Both are supported and link this library automatically.
+Expo projects need no native code. In a bare React Native app only the import
+differs:
+
+| | CocoaPods | Swift Package Manager |
+| --- | --- | --- |
+| Swift | `import react_native_update` | `import RNUpdate` |
+| Objective-C | `#import "RCTPushy.h"` | `#import <RNUpdate/RCTPushy.h>` |
+
+If the project already used Swift Package Manager before you added this
+library, run `npx react-native spm update` once (Expo: `npx expo prebuild`). It
+adds the build phase that writes `pushy_build_time.txt`; the CLI cannot upload
+an IPA without that file.
+
+ZipArchive is held to 2.4.x, because 2.5 needs iOS 15.5. Another package that
+requires 2.5 or later cannot be resolved next to this library.
+
 ## Options reference
 
 Every option below is declared on `ClientOptions` (exported from the package

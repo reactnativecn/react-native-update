@@ -8,10 +8,13 @@ name: expo-build
 # createBridge fallback and broke exactly this path once; the e2e app is a
 # bare React Native project and never reaches it.
 #
+# expo-ios-swiftpm covers the other iOS integration: Package.swift, which Expo
+# SDK 59 uses for new projects instead of the podspec.
+#
 # Build only (no simulator/emulator run): the update flow itself is covered
 # by e2e-ios / e2e-android. Paths are limited to the Expo integration's
 # inputs; changes to the native .mm/.java sources are already compiled by
-# the e2e workflows.
+# the e2e workflows (CocoaPods) and swiftpm-build (Package.swift).
 on:
   pull_request:
     branches:
@@ -22,11 +25,14 @@ on:
       - '.gitmodules'
       - 'package.json'
       - 'react-native-update.podspec'
+      - 'Package.swift'
       - 'react-native.config.js'
       - 'expo-module.config.json'
       - 'src/Native*.ts'
       - 'ios/Expo/**'
       - 'ios/RCTPushy/*.h'
+      - 'ios/include/**'
+      - 'spm/**'
       - 'ios/PrivacyInfo.xcprivacy'
       - 'android/build.gradle'
       - 'android/src/main/java/expo/**'
@@ -52,6 +58,8 @@ env:
   # Same toolchain as e2e-ios.
   XCODE_VERSION: '26.4'
   EXPO_DIR: Example/expoUsePushy
+  # The template pins the Expo SDK and React Native of the generated project.
+  SWIFTPM_TEMPLATE: expo-template-bare-minimum@59.0.7
 
 jobs:
   # A version-only release commit builds what its parent already tested
@@ -138,6 +146,74 @@ jobs:
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build \
             | tee xcodebuild.log | grep -E '(error|warning: .*RCTPushy|BUILD (SUCCEEDED|FAILED))' || true
           grep -q 'BUILD SUCCEEDED' xcodebuild.log
+
+  expo-ios-swiftpm:
+    name: expo-build (ios, SwiftPM)
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      LANG: en_US.UTF-8
+    steps:
+      - name: Checkout react-native-update
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Create an Expo project on the packed library
+        # Installs the npm tarball, so a file missing from package.json
+        # `files` fails here. Outside the checkout: Expo would otherwise take
+        # the repository for the project's workspace root.
+        run: |
+          set -euo pipefail
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          npx --yes create-expo-app@latest spmapp --template "$SWIFTPM_TEMPLATE" --no-install
+          cd spmapp
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/react-native-update-*.tgz
+          node -e "
+            const fs = require('fs');
+            const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            app.expo.ios = { ...app.expo.ios, bundleIdentifier: 'dev.rnupdate.spmapp', useCocoaPods: false };
+            fs.writeFileSync('app.json', JSON.stringify(app, null, 2));
+          "
+          CI=1 npx expo prebuild --platform ios --no-install --clean
+
+      - name: Assert both packages are linked
+        # React Native links the native module, Expo's plugin the Swift glue.
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/spmapp/ios/build/generated/autolinking"
+          grep -F '.product(name: "RNUpdate", package: "RNUpdate")' Package.swift
+          grep -F '.product(name: "react-native-update", package: "react-native-update")' Package.swift
+          grep -F 'react_native_update::ExpoPushyReactDelegateHandler' expo/ExpoModulesProvider.swift
+
+      - name: Build (Release, simulator)
+        # No -sdk: it would also build Expo's macro plugin, which runs on the
+        # Mac, for the simulator.
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/spmapp/ios"
+          scheme="$(basename ./*.xcodeproj .xcodeproj)"
+          xcodebuild -project "$scheme.xcodeproj" -scheme "$scheme" \
+            -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build \
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning: .*RCTPushy|BUILD (SUCCEEDED|FAILED))' || true
+          grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/xcodebuild.log"
+          # The CLI rejects an IPA without the stamp in the app's root.
+          grep -Eq '^[0-9]+$' "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/$scheme.app/pushy_build_time.txt"
 
   expo-android:
     name: expo-build (android)

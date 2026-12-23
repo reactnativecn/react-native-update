@@ -3,7 +3,12 @@
 // promote (RCTPushyInstallRecord.mm), plus version activation and cleanup.
 #import "RCTPushyInternal.h"
 #import "RCTPushyDownloader.h"
+#if __has_include(<SSZipArchive/SSZipArchive.h>)
 #import <SSZipArchive/SSZipArchive.h>
+#else
+// SwiftPM: the same library, as the ZipArchive package.
+#import <ZipArchive.h>
+#endif
 #include "../../cpp/patch_core/archive_limits.h"
 #include "../../cpp/patch_core/archive_patch_core.h"
 #include "../../cpp/patch_core/digest.h"

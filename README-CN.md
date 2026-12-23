@@ -16,6 +16,21 @@
 
 请查看[文档](https://pushy.reactnative.cn/docs/getting-started)
 
+### Swift Package Manager（iOS）
+
+React Native 0.89 与 Expo SDK 59 的新项目默认使用 Swift Package Manager，不再使用 CocoaPods。
+两种方式都支持，且都会自动链接本库。Expo 项目无需编写原生代码；裸 React Native 项目只有引入方式不同：
+
+| | CocoaPods | Swift Package Manager |
+| --- | --- | --- |
+| Swift | `import react_native_update` | `import RNUpdate` |
+| Objective-C | `#import "RCTPushy.h"` | `#import <RNUpdate/RCTPushy.h>` |
+
+如果添加本库之前项目已在使用 Swift Package Manager，请执行一次 `npx react-native spm update`
+（Expo 项目执行 `npx expo prebuild`）。它会加入生成 `pushy_build_time.txt` 的构建阶段；IPA 缺少该文件时，命令行工具无法上传。
+
+ZipArchive 限定为 2.4.x，因为 2.5 起要求 iOS 15.5。如果其他依赖包要求 2.5 及以上版本，会与本库冲突。
+
 ### 配置项速查
 
 下表中的每一项都声明在包根导出的 `ClientOptions` 上，完整说明见

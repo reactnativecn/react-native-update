@@ -65,6 +65,10 @@ const required = [
   'ios/RCTPushy/RCTPushy.mm',
   'ios/RCTPushy/RCTPushyOrchestrator.mm',
   'react-native-update.podspec',
+  // SwiftPM: the manifest, its public headers and the autolinking plugin.
+  'Package.swift',
+  'spm/autolinking-plugin.js',
+  'ios/include/RNUpdate/RCTPushy.h',
   // The shared cores iOS (podspec Core) and Harmony (CMakeLists.txt) compile
   // from the package by directory.
   'cpp/patch_core/patch_core.cpp',

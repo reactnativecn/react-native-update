@@ -14,7 +14,8 @@ PUSHY_HIDDEN NSString *pushyLaunchVersion = nil;
 static NSString *PushyReadBuildTime(void) {
     // The podspec's s.resource lands in the app bundle for a static
     // library but inside this pod's own framework bundle under
-    // use_frameworks!; look in both.
+    // use_frameworks!; look in both. Under SwiftPM a build phase of the app
+    // (spm/autolinking-plugin.js) writes the file to the app bundle.
     NSString *stampPath =
         [[NSBundle mainBundle] pathForResource:@"pushy_build_time" ofType:@"txt"]
         ?: [[NSBundle bundleForClass:[RCTPushy class]] pathForResource:@"pushy_build_time"
@@ -25,15 +26,22 @@ static NSString *PushyReadBuildTime(void) {
     if (stamp.length == 0) {
         // Never empty: with "" SyncBinaryVersion would miss a rebuilt
         // binary that kept its CFBundleShortVersionString, and a stale
-        // hot update would outlive an App Store update. Every build
-        // rewrites Info.plist, so its mtime (integer seconds) stands in.
-        RCTLogWarn(@"RCTPushy -- pushy_build_time.txt %@; using the Info.plist mtime as buildTime",
-                   stampPath == nil ? @"not found in the main or framework bundle" : @"is empty");
-        NSString *infoPlist =
-            [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"Info.plist"];
-        NSDate *modified = [[NSFileManager defaultManager] attributesOfItemAtPath:infoPlist
-                                                                            error:nil].fileModificationDate;
-        stamp = [NSString stringWithFormat:@"%lld", (long long)[modified timeIntervalSince1970]];
+        // hot update would outlive an App Store update. The newest mtime
+        // (integer seconds) of what a build writes stands in. Info.plist
+        // alone is not enough: an incremental build that only changes
+        // code or JS leaves it untouched.
+        NSBundle *mainBundle = [NSBundle mainBundle];
+        long long newest = 0;
+        for (NSString *path in @[
+                 [mainBundle.bundlePath stringByAppendingPathComponent:@"Info.plist"],
+                 mainBundle.executablePath ?: @"",
+                 [mainBundle pathForResource:@"main" ofType:@"jsbundle"] ?: @"",
+             ]) {
+            NSDate *modified = [[NSFileManager defaultManager] attributesOfItemAtPath:path
+                                                                               error:nil].fileModificationDate;
+            newest = MAX(newest, (long long)[modified timeIntervalSince1970]);
+        }
+        stamp = [NSString stringWithFormat:@"%lld", newest];
     }
     return stamp;
 }

@@ -134,8 +134,8 @@ Pod::Spec.new do |s|
   # buildTime for binary-rebuild detection (SyncBinaryVersion) and the check
   # request. The stamp is refreshed on every build and ships as a resource.
   # When the pod source is not writable (read-only checkout or cache) the
-  # committed value is kept; +buildTime falls back to the main bundle's
-  # Info.plist mtime when the file is missing or empty, so it is never blank.
+  # committed value is kept; +buildTime falls back to the mtimes of the main
+  # bundle's files when the file is missing or empty, so it is never blank.
   s.resource = 'ios/pushy_build_time.txt'
   build_time_phase = {
     :name => 'Generate build time',

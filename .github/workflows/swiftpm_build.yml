@@ -1,0 +1,115 @@
+name: swiftpm-build
+
+# Builds a bare React Native app on Swift Package Manager against the packed
+# library. e2e-ios compiles the same sources through the podspec only: a new
+# core directory, system framework or pod-style include that Package.swift
+# does not cover breaks nothing there. expo-build covers the Expo half of the
+# manifest. Build only (no simulator run).
+on:
+  pull_request:
+    branches:
+      - '**'
+    paths: &swiftpm-paths
+      - '.github/workflows/swiftpm_build.yml'
+      - '.gitmodules'
+      - 'package.json'
+      - 'Package.swift'
+      - 'spm/**'
+      - 'src/Native*.ts'
+      - 'ios/**'
+      - 'cpp/**'
+      - '!cpp/android_jni/**'
+      - '!cpp/**/tests/**'
+      - 'android/jni/**'
+  push:
+    branches:
+      - master
+    paths: *swiftpm-paths
+
+# Builds pull request code: the token only needs to read the repository.
+permissions:
+  contents: read
+
+# See expo_build.yml: a release commit never cancels its parent's checks.
+concurrency:
+  group: "${{ github.workflow }}-${{ (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore: release ') && github.sha) || github.ref }}"
+  cancel-in-progress: true
+
+env:
+  # Same toolchain as e2e-ios.
+  XCODE_VERSION: '26.4'
+  REACT_NATIVE_VERSION: '0.89.1'
+  RN_CLI_VERSION: '21.1.2'
+
+jobs:
+  # A version-only release commit builds what its parent already tested
+  # (.github/actions/version-only), so the jobs below skip it.
+  changes:
+    name: Detect a version-only push
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write  # native-inherited
+    outputs:
+      native: ${{ steps.version-only.outputs.native }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - id: version-only
+        uses: ./.github/actions/version-only
+
+  bare-ios:
+    name: swiftpm-build (bare React Native)
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      LANG: en_US.UTF-8
+    steps:
+      - name: Checkout react-native-update
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Create a React Native project on the packed library
+        run: |
+          set -euo pipefail
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          npx --yes "@react-native-community/cli@$RN_CLI_VERSION" init spmbare \
+            --version "$REACT_NATIVE_VERSION" --skip-install --skip-git-init --pm npm
+          cd spmbare
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/react-native-update-*.tgz
+          # The native integration the README documents.
+          scene=ios/spmbare/SceneDelegate.swift
+          perl -0pi -e 's/^import React\n/import React\nimport RNUpdate\n/m; s/Bundle\.main\.url\(forResource: "main", withExtension: "jsbundle"\)/RCTPushy.bundleURL()/' "$scene"
+          grep -F 'import RNUpdate' "$scene"
+          grep -F 'RCTPushy.bundleURL()' "$scene"
+          cd ios
+          node ../node_modules/react-native/scripts/setup-apple-spm.js add --deintegrate --yes
+
+      - name: Build (Release, simulator)
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/spmbare/ios"
+          xcodebuild -project spmbare.xcodeproj -scheme spmbare \
+            -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build \
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning: .*RCTPushy|BUILD (SUCCEEDED|FAILED))' || true
+          grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/xcodebuild.log"
+          # The CLI rejects an IPA without the stamp in the app's root.
+          grep -Eq '^[0-9]+$' "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/spmbare.app/pushy_build_time.txt"

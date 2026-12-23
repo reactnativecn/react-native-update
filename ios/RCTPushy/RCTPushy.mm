@@ -15,7 +15,12 @@
 #error React Native 0.62 or newer is required: RCTReloadCommand.h was not found
 #endif
 #ifdef RCT_NEW_ARCH_ENABLED
+#if __has_include("RCTPushySpec.h")
 #import "RCTPushySpec.h"
+#else
+// SwiftPM serves the generated headers in their namespaced form only.
+#import <RCTPushySpec/RCTPushySpec.h>
+#endif
 #endif
 
 // event def

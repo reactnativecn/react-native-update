@@ -1,5 +1,9 @@
 import ExpoModulesCore
 import React
+#if SWIFT_PACKAGE
+// SwiftPM builds the Objective-C++ sources as a module of their own.
+import RNUpdate
+#endif
 
 public final class ExpoPushyReactDelegateHandler: ExpoReactDelegateHandler {
     private func resolvedBundleURL() -> URL? {

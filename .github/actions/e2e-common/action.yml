@@ -79,8 +79,8 @@ runs:
         export LOCAL_RNU_VERSION LOCAL_RNU_DIR
         rm -rf "$LOCAL_RNU_DIR" "$E2E_DIR/node_modules/react-native-update"
         mkdir -p "$LOCAL_RNU_DIR"
-        cp package.json react-native-update.podspec react-native.config.js expo-module.config.json "$LOCAL_RNU_DIR"/
-        rsync -a --exclude='.git' src ios android cpp "$LOCAL_RNU_DIR"/
+        cp package.json react-native-update.podspec Package.swift react-native.config.js expo-module.config.json "$LOCAL_RNU_DIR"/
+        rsync -a --exclude='.git' src ios android cpp spm "$LOCAL_RNU_DIR"/
         node -e "const fs = require('fs'); const file = process.env.LOCAL_RNU_DIR + '/package.json'; const pkg = JSON.parse(fs.readFileSync(file, 'utf8')); pkg.version = process.env.LOCAL_RNU_VERSION; fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');"
         ln -s ../.e2e-artifacts/local-react-native-update "$E2E_DIR/node_modules/react-native-update"
 

@@ -440,6 +440,11 @@ region(
   )
 );
 region('scripts/check-packlist.js', 'vendored-sources', quotedList(vendoredSources));
+region(
+  'Package.swift',
+  'vendored-sources',
+  vendoredSources.map((path) => `"${path}",`)
+);
 region('scripts/check-packlist.js', 'vendored-compile', quotedList(vendoredSources));
 region(
   'scripts/test-patch-core.sh',

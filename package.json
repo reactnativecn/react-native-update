@@ -39,6 +39,8 @@
     "harmony/hvigor-plugin.ts",
     "harmony/pushy/src",
     "react-native-update.podspec",
+    "Package.swift",
+    "spm",
     "react-native.config.js",
     "expo-module.config.json",
     "README.md",
@@ -103,6 +105,10 @@
     "react-native": "*"
   },
   "homepage": "https://cresc.dev",
+  "swiftpmConfig": {
+    "name": "RNUpdate",
+    "autolinkingPlugin": "./spm/autolinking-plugin.js"
+  },
   "codegenConfig": {
     "name": "RCTPushySpec",
     "type": "modules",
