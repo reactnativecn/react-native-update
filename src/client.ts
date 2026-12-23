@@ -24,13 +24,13 @@ const SERVER_PRESETS = {
     ],
     queryUrls: [
       'https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json',
-      'https://cdn.jsdelivr.net/gh/reactnativecn/react-native-update@master/endpoints.json',
+      'https://cdn.jsdelivr.net/gh/react-native-update/react-native-update@master/endpoints.json',
     ],
   },
   Cresc: {
     main: ['https://api.cresc.dev', 'https://api.cresc.app'],
     queryUrls: [
-      'https://cdn.jsdelivr.net/gh/reactnativecn/react-native-update@master/endpoints_cresc.json',
+      'https://cdn.jsdelivr.net/gh/react-native-update/react-native-update@master/endpoints_cresc.json',
     ],
   },
 };

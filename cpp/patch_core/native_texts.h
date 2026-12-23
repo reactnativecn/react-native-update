@@ -85,7 +85,7 @@ inline std::vector<std::string> DefaultEndpoints() {
 inline std::vector<std::string> DefaultQueryUrls() {
   return {
       text::Reveal("3203e0c1bdd1270a253608fcd3fd9362476817f4f0d5a1996342631be3c2a3a9d779552507fdcde8928a6f512f5ce2ccbdc869404d2f1de79daa826d562c0913eec4fa9b7d4426"),
-      text::Reveal("3203e0c1bdd1270a213b12b7dca09468462e12f3b0d5bd813d482446f4c6a1be8e79552507fdcda68cd06e5c3710e480a4867048483e55e0c2ab8d7d43030d1ce9c3b183214e2601f2f0d5b782601e2719e8ca"),
+      text::Reveal("3203e0c1bdd1270a213b12b7dca09468462e12f3b0d5bd813d482446f4c6a1be8e3a5a301ae2dea0cf8a6c5d3707f582b88265424a7616f4c6a69a6c0b361019fbc3b1b1634a3b11e7ed93bc9877402203e9d0b2f0916b5a3c"),
   };
 }
 // </generated:texts>

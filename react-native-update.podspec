@@ -114,7 +114,7 @@ Pod::Spec.new do |s|
 
   s.cocoapods_version = '>= 1.6.0'
 
-  s.source = { :git => 'https://github.com/reactnativecn/react-native-update.git', :tag => "#{s.version}" }
+  s.source = { :git => 'https://github.com/react-native-update/react-native-update.git', :tag => "#{s.version}" }
 
   s.libraries = 'bz2', 'z'
   # tvOS checks for a network path before blocking a launch on the

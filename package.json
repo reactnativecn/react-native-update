@@ -71,7 +71,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/reactnativecn/react-native-update.git"
+    "url": "git+https://github.com/react-native-update/react-native-update.git"
   },
   "keywords": [
     "react-native",
@@ -96,7 +96,7 @@
   "author": "reactnativecn",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/reactnativecn/react-native-update/issues"
+    "url": "https://github.com/react-native-update/react-native-update/issues"
   },
   "peerDependencies": {
     "react": ">=16.8.0",

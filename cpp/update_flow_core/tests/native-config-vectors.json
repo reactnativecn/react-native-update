@@ -66,7 +66,7 @@
     },
     {
       "name": "full persisted config is runnable",
-      "config": "{\"appKey\":\"k\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/reactnativecn/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}",
+      "config": "{\"appKey\":\"k\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/react-native-update/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}",
       "expected": {
         "appKey": "k"
       }
@@ -235,12 +235,12 @@
     {
       "name": "appKey alone takes Pushy's endpoints and discovery",
       "options": "{\"appKey\":\"test-app\"}",
-      "expected": "{\"appKey\":\"test-app\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/reactnativecn/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
+      "expected": "{\"appKey\":\"test-app\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/react-native-update/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
     },
     {
       "name": "appKey is persisted as given",
       "options": "{\"appKey\":\" k \"}",
-      "expected": "{\"appKey\":\" k \",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/reactnativecn/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
+      "expected": "{\"appKey\":\" k \",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/react-native-update/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
     },
     {
       "name": "custom endpoints get no default discovery and are deduplicated",
@@ -265,12 +265,12 @@
     {
       "name": "empty rnu and rn are allowed",
       "options": "{\"appKey\":\"a\",\"rnu\":\"\",\"rn\":\"\"}",
-      "expected": "{\"appKey\":\"a\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/reactnativecn/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
+      "expected": "{\"appKey\":\"a\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/react-native-update/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
     },
     {
       "name": "explicit defaults equal the omitted ones",
       "options": "{\"appKey\":\"a\",\"afterDownload\":\"none\",\"disabled\":false}",
-      "expected": "{\"appKey\":\"a\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/reactnativecn/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
+      "expected": "{\"appKey\":\"a\",\"endpoints\":[\"https://update.react-native.cn/api\",\"https://update.reactnative.cn/api\"],\"queryUrls\":[\"https://gitee.com/sunnylqm/react-native-pushy/raw/master/endpoints.json\",\"https://cdn.jsdelivr.net/gh/react-native-update/react-native-update@master/endpoints.json\"],\"afterDownload\":\"none\",\"disabled\":false,\"rnu\":\"\",\"rn\":\"\"}"
     },
     {
       "name": "not JSON",

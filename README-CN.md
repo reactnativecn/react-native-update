@@ -172,7 +172,7 @@ Hermes 字节码对通用二进制 diff 极不友好，我们在两个环节同�
 
 本组件由[React Native 中文网](https://reactnative.cn/)独家发布，如有定制需求可以[联系我们](https://reactnative.cn/about.html#content)。
 
-关于此插件发现任何问题，可以前往[Issues](https://github.com/reactnativecn/react-native-update/issues)发帖提问。
+关于此插件发现任何问题，可以前往[Issues](https://github.com/react-native-update/react-native-update/issues)发帖提问。
 
 ## 原生宿主接口
 
