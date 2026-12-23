@@ -1,8 +1,8 @@
 # HarmonyOS e2e
 
 基于 `hdc + uitest` 的轻量驱动（`../harness/harmony-driver.ts`），不依赖 Detox。
-被测 App 是 `Example/harmony_use_pushy`（RN 0.82.1 + RNOH 0.82.33——RNOH 尚不
-支持 e2etest 的 RN 版本），以 `e2e/entry.base.ts` 为入口构建，UI 与
+被测 App 是 `Example/harmony_use_pushy`（RN 0.86.3 + RNOH 0.86.2——RNOH 没有
+对应 e2etest 所用 RN 0.85 的版本），以 `e2e/entry.base.ts` 为入口构建，UI 与
 e2etest 的 `src/index.tsx` 对齐（testID：`bundle-label` / `check-update` / `current-hash` 等）。
 
 定位方式：RNOH 会把 RN 的 `testID` 透传为 ArkUI 节点 `id`（`uitest dumpLayout`

@@ -1,6 +1,23 @@
 ## 运行harmony_use_pushy项目步骤
 
-基于 React Native 0.82.1 + RNOH（`@rnoh/react-native-openharmony`）0.82.33。
+基于 React Native 0.86.3 + RNOH（`@rnoh/react-native-openharmony`）0.86.2。
+
+工程引用的是 npm 包 `@react-native-oh/react-native-harmony` 自带的预编译包 `react_native_openharmony_release2.har`（C++ 与 ArkTS 均已编译）。ohpm 上的同版本源码包需要 HarmonyOS API 26 的 SDK 才能编译（`webSocket.WebSocketOpenInfo`）。
+
+**注意⚠️**：`harmony/entry/src/main/ets/pages/Index.ets` 的 `RNApp` 配置适用于 RNOH 0.77 及以上。RNOH 0.72 仍会读取以下配置，接入时必须保留：
+
+```ts
+rnInstanceConfig: {
+  createRNPackages,
+  enableNDKTextMeasuring: true,
+  enableBackgroundExecutor: false,
+  enableCAPIArchitecture: true, // 默认 false，缺少会退回 ArkTS 架构
+  arkTsComponentNames: [], // 必填
+},
+onSetUp: (rnInstance) => {
+  rnInstance.enableFeatureFlag('ENABLE_RN_INSTANCE_CLEAN_UP')
+},
+```
 
 ### 1. 在项目根目录执行下面命令安装第三方依赖。
 ```

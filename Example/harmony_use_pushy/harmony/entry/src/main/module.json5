@@ -60,20 +60,6 @@
     ],
     "requestPermissions": [
       {
-        "name": "ohos.permission.WRITE_MEDIA",
-        "reason": "$string:reason_write_media",
-        "usedScene": {
-          "when": "always",
-        }
-      },
-      {
-        "name": "ohos.permission.READ_MEDIA",
-        "reason": "$string:reason_read_media",
-        "usedScene": {
-          "when": "always",
-        }
-      },
-      {
         "name": "ohos.permission.INTERNET"
       }
     ]
