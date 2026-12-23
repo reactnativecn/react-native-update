@@ -102,8 +102,8 @@ jobs:
           # emulator version (red herring): bundle-hash.test.ts landed 07-29 as
           # a second suite, and a second Detox worker tried to boot the same
           # AVD twice, which Android cannot do, retrying until the job timed
-          # out. .detoxrc.js now pins the Android configurations to one
-          # worker. Unpin once a run proves 37.x stable.
+          # out. .detoxrc.js now pins Detox to one worker. Unpin
+          # once a run proves 37.x stable.
           emulator-build: 15507667
           emulator-boot-timeout: 900
           script: ${{ env.EMULATOR_SCRIPT }}

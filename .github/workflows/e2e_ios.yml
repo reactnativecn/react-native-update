@@ -56,8 +56,8 @@ jobs:
         uses: ./.github/actions/version-only
 
   # Builds the release .app once (pod install + xcodebuild, or the cached app
-  # with a refreshed JS bundle) and prepares the local update artifacts; both
-  # test legs below install that same build instead of compiling it twice.
+  # with a refreshed JS bundle) and prepares the local update artifacts; all
+  # test legs below install that same build instead of each compiling it.
   e2e-ios-build:
     name: e2e-ios (build)
     needs: changes
@@ -186,17 +186,20 @@ jobs:
     # 一半被腰斩,把"慢但能恢复"的运行变成 cancelled,等于白开了 retries。
     timeout-minutes: 60
     strategy:
-      # 两条 leg 各自独立成败:一条超时不该掩盖另一条的结论
+      # 各 leg 独立成败:一条超时不该掩盖其他 leg 的结论
       fail-fast: false
       matrix:
         include:
-          # 既有 suite(local-merge / bundle-hash),沿用默认 runner 配置
-          - suite: core
-            jest-config: ''
-          # 原生冷启动检测:每条断言都要真实重启 app,单独跑才不会把 core
-          # 顶过 40 分钟(拆分前实测 core 已占 36 分)
+          # 每条 leg 只跑一个测试文件、只开一台模拟器:同一 runner 上开两台会
+          # 互相抢资源,simctl install 从 25 秒拖到 6 分钟,首轮必挂。
+          # 新增 e2e/*.test.ts 时要在这里加一条,否则 CI 不会跑它。
+          - suite: local-merge
+            jest-args: e2e/local-merge.test.ts
+          - suite: bundle-hash
+            jest-args: e2e/bundle-hash.test.ts
+          # 原生冷启动检测:每条断言都要真实重启 app,有自己的 jest 配置
           - suite: native
-            jest-config: '--config e2e/native/jest.config.js'
+            jest-args: --config e2e/native/jest.config.js
     steps:
       - name: Checkout react-native-update
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -274,7 +277,7 @@ jobs:
       - name: Detox test (ios.sim.release)
         env:
           RNU_E2E_SKIP_PREPARE: 'true'
-        run: cd Example/e2etest && E2E_PLATFORM=ios bunx detox test --configuration ios.sim.release --retries 1 ${{ matrix.jest-config }}
+        run: cd Example/e2etest && E2E_PLATFORM=ios bunx detox test --configuration ios.sim.release --retries 1 ${{ matrix.jest-args }}
 
       - name: Upload Detox artifacts
         # cancelled() 覆盖 job 超时被杀的场景,否则超时时拿不到现场
