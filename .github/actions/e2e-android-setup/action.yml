@@ -8,8 +8,8 @@ inputs:
   project-dir:
     description: E2E app directory, relative to the workspace.
     default: Example/e2etest
-  checkout-cli:
-    description: Check out and build react-native-update-cli (needed to prepare update artifacts).
+  install-cli:
+    description: Install the latest published react-native-update-cli (needed to prepare update artifacts).
     default: 'true'
   bun-cache-scope:
     description: Extra bun cache key segment for jobs whose dependency set differs.
@@ -52,7 +52,7 @@ runs:
       uses: ./.github/actions/e2e-common
       with:
         project-dir: ${{ inputs.project-dir }}
-        checkout-cli: ${{ inputs.checkout-cli }}
+        install-cli: ${{ inputs.install-cli }}
         bun-cache-scope: ${{ inputs.bun-cache-scope }}
         bun-cache-key-suffix: ${{ inputs.bun-cache-key-suffix }}
         create-project: ${{ inputs.create-project }}

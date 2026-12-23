@@ -4,7 +4,7 @@
 
 验证链路固定为：
 
-- 本地 `react-native-update-cli` 生成全量包、`diff` 和 Android `pdiff`
+- `react-native-update-cli`（CI 用 npm 最新版，本地用 `RNU_CLI_ROOT` 或同级目录）生成全量包、`diff` 和 Android `pdiff`
 - 本地 Bun server 提供 `checkUpdate` 接口和静态产物
 - App 侧 `Pushy` client 直接指向本地 endpoint
 - `checkUpdate + silentAndNow` 触发自动下载和切包

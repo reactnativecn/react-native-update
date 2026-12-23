@@ -2,15 +2,15 @@ name: E2E common setup
 description: >-
   Platform-neutral part of the Detox e2e setup: Node/Bun toolchains, the Bun
   cache, the e2e project's dependencies, the local react-native-update link
-  and (optionally) a built react-native-update-cli. Runs after the
+  and (optionally) the latest published react-native-update-cli. Runs after the
   react-native-update checkout (this action lives in it); platform toolchains
   (Java/KVM, Xcode/Homebrew) are set up by the caller.
 inputs:
   project-dir:
     description: E2E app directory, relative to the workspace.
     default: Example/e2etest
-  checkout-cli:
-    description: Check out and build react-native-update-cli (needed to prepare update artifacts).
+  install-cli:
+    description: Install the latest published react-native-update-cli (needed to prepare update artifacts).
     default: 'true'
   bun-cache-scope:
     description: Extra bun cache key segment for jobs whose dependency set differs.
@@ -27,13 +27,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Checkout react-native-update-cli
-      if: inputs.checkout-cli == 'true'
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        repository: reactnativecn/react-native-update-cli
-        path: react-native-update-cli
-
     - name: Setup Node.js
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
@@ -48,7 +41,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
-        key: ${{ runner.os }}-bun-e2e${{ inputs.bun-cache-scope }}-${{ hashFiles('Example/e2etest/bun.lock', 'react-native-update-cli/bun.lock') }}${{ inputs.bun-cache-key-suffix }}
+        key: ${{ runner.os }}-bun-e2e${{ inputs.bun-cache-scope }}-${{ hashFiles('Example/e2etest/bun.lock') }}${{ inputs.bun-cache-key-suffix }}
         restore-keys: |
           ${{ runner.os }}-bun-e2e${{ inputs.bun-cache-scope }}-
           ${{ runner.os }}-bun-e2e-
@@ -91,8 +84,7 @@ runs:
         node -e "const fs = require('fs'); const file = process.env.LOCAL_RNU_DIR + '/package.json'; const pkg = JSON.parse(fs.readFileSync(file, 'utf8')); pkg.version = process.env.LOCAL_RNU_VERSION; fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');"
         ln -s ../.e2e-artifacts/local-react-native-update "$E2E_DIR/node_modules/react-native-update"
 
-    - name: Install react-native-update-cli dependencies
-      if: inputs.checkout-cli == 'true'
+    - name: Install react-native-update-cli
+      if: inputs.install-cli == 'true'
       shell: bash
-      working-directory: react-native-update-cli
-      run: bun install --frozen-lockfile && bun run build
+      run: bash Example/e2etest/scripts/install-cli.sh react-native-update-cli

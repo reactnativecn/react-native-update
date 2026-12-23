@@ -30,20 +30,14 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Checkout react-native-update-cli
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: reactnativecn/react-native-update-cli
-          path: react-native-update-cli
-
       - name: Install e2etest dependencies
         run: cd Example/e2etest && bun install --frozen-lockfile
 
       - name: Install harmony_use_pushy dependencies
         run: cd Example/harmony_use_pushy && bun install --frozen-lockfile
 
-      - name: Install react-native-update-cli dependencies
-        run: cd react-native-update-cli && bun install --frozen-lockfile && bun run build
+      - name: Install react-native-update-cli
+        run: bash Example/e2etest/scripts/install-cli.sh react-native-update-cli
 
       - name: Start emulator if no device connected
         run: |

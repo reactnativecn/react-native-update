@@ -136,7 +136,7 @@ jobs:
       - name: Set up e2e environment
         uses: ./.github/actions/e2e-android-setup
         with:
-          checkout-cli: 'false'
+          install-cli: 'false'
 
       - name: Detox build (android.emu.debug)
         run: cd Example/e2etest && bunx detox build --configuration android.emu.debug

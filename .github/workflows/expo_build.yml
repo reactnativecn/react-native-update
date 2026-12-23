@@ -96,7 +96,7 @@ jobs:
         uses: ./.github/actions/e2e-common
         with:
           project-dir: ${{ env.EXPO_DIR }}
-          checkout-cli: 'false'
+          install-cli: 'false'
           bun-cache-scope: -expo
           bun-cache-key-suffix: -${{ hashFiles('Example/expoUsePushy/bun.lock') }}
 
@@ -166,7 +166,7 @@ jobs:
         uses: ./.github/actions/e2e-common
         with:
           project-dir: ${{ env.EXPO_DIR }}
-          checkout-cli: 'false'
+          install-cli: 'false'
           bun-cache-scope: -expo
           bun-cache-key-suffix: -${{ hashFiles('Example/expoUsePushy/bun.lock') }}
 
