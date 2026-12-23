@@ -10,7 +10,7 @@ import { device } from 'detox';
 //
 // 无需 app 配合:JS 层(core.ts)在模块加载时预取 getBundleHash,原生算完后
 // 缓存进状态存储(三端同名的 pushy_state:iOS 独立 suite、Android
-// SharedPreferences 文件,见 docs/STORED_STATE_LAYOUT.md);宿主机直读缓存末段,与 Node 侧
+// SharedPreferences 文件,见 scripts/contract.ts 的 storeSchema);宿主机直读缓存末段,与 Node 侧
 // 对包内 bundle 算的 sha256 比对。
 //
 // Android 有独立的验证价值:它的哈希实现(MessageDigest)与被哈希字节的来源

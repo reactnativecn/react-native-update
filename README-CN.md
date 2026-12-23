@@ -43,7 +43,7 @@
 | `disableTelemetry` | `false` | 不向服务端上报生命周期事件（下载/补丁失败、回滚、标记成功） |
 | `disableErrorReporting` | `false` | 关闭 JS 错误上报（见下节） |
 | `disableNativeCheck` | `false` | 关闭原生冷启动检测（救砖通道） |
-| `nativeConfigSource` | `'javascript'` | 原生检测配置的归属；宿主自己调用 `configure()` 时设为 `'native'`，JS 不再覆盖（见[迁移说明](docs/NATIVE_HOST_API_MIGRATION.md)） |
+| `nativeConfigSource` | `'javascript'` | 原生检测配置的归属；宿主自己调用 `configure()` 时设为 `'native'`，JS 不再覆盖（见[原生配置说明](https://pushy.reactnative.cn/docs/native-api)） |
 | `testChannel` | `true` | 是否响应 `__rnPushyVersionHash` 深链/二维码；生产构建建议设为 `false` |
 | `logger` | – | 接收 SDK 全部事件（`type`、`data`）用于自定义日志 |
 
@@ -179,7 +179,7 @@ Hermes 字节码对通用二进制 diff 极不友好，我们在两个环节同�
 原生宿主入口统一为 `prepareBundle`：Android 使用 `PushyRuntime`，
 Apple 平台使用 `RCTPushy`，Harmony 使用已有的 `PushyFileJSBundleProvider`。
 请在正常启动 bundle 解析后调用。改名不改变 JS 桥接契约，但原生接入代码需要迁移并重新构建。
-详见[原生接口迁移说明](docs/NATIVE_HOST_API_MIGRATION.md)。
+详见[原生配置、检测与更新](https://pushy.reactnative.cn/docs/native-api)。
 
 三端都可以传入等待上限：`PushyRuntime.prepareBundle(context, timeoutMillis, callback)`、
 `RCTPushy.prepareBundle(timeout:completion:)`、`prepareBundle(timeoutMs)`。超时返回

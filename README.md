@@ -43,7 +43,7 @@ through `client.setOptions(...)`.
 | `disableTelemetry` | `false` | Stop lifecycle events (download/patch failure, rollback, mark success) reaching the server |
 | `disableErrorReporting` | `false` | Stop JS exception reporting (see below) |
 | `disableNativeCheck` | `false` | Turn off the native cold-start check that rescues bricked devices |
-| `nativeConfigSource` | `'javascript'` | Who owns the persisted native check configuration; `'native'` when the host calls `configure()` itself, so JS never overwrites it ([migration notes](docs/NATIVE_HOST_API_MIGRATION.md)) |
+| `nativeConfigSource` | `'javascript'` | Who owns the persisted native check configuration; `'native'` when the host calls `configure()` itself, so JS never overwrites it ([native configuration](https://cresc.dev/docs/native-api)) |
 | `testChannel` | `true` | Honour `__rnPushyVersionHash` deep links / QR codes; set `false` in production builds |
 | `logger` | – | Receives every SDK event (`type`, `data`) for your own logging |
 
@@ -160,9 +160,10 @@ Since 10.52.1 every cold start runs one background update check that **does not 
 
 Bridge-free hosts use `PushyRuntime.prepareBundle` (Android),
 `RCTPushy.prepareBundle` (Swift), or `PushyFileJSBundleProvider.prepareBundle`
-(HarmonyOS), after normal launch bundle resolution. See the
-[native host API migration guide](docs/NATIVE_HOST_API_MIGRATION.md) for the
-source-breaking rename, unchanged JS bridge contract, and native rebuild steps.
+(HarmonyOS), after normal launch bundle resolution. See
+[Native Configuration and Updates](https://cresc.dev/docs/native-api) for each
+platform's API. The rename to `prepareBundle` leaves the JS bridge contract
+unchanged, but native integrations must be updated and rebuilt.
 
 Each platform also takes a timeout: `PushyRuntime.prepareBundle(context,
 timeoutMillis, callback)`, `RCTPushy.prepareBundle(timeout:completion:)` and
