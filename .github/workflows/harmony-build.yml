@@ -61,6 +61,10 @@ jobs:
     if: needs.changes.outputs.native == 'true'
     runs-on: ubuntu-latest
     # Keep the digest in sync with publish.yml; bump both deliberately.
+    # harmony/pushy/oh-package-lock.json5 pins the RNOH version built against:
+    # RNOH 0.84.7, 0.86 and later need a newer HarmonyOS SDK than this image
+    # has. When the dependency range changes, regenerate the lock file, or
+    # ohpm ignores it and installs the latest RNOH.
     container: ghcr.io/sanchuanhehe/harmony-next-pipeline-docker/harmonyos-ci-image:latest@sha256:2836142b7b6ae8837ad0e36cacc650f00e8c88f55b4e9f34be66cc98a731c5da
     timeout-minutes: 20
     steps:
